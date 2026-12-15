@@ -1,19 +1,27 @@
 # natsumeaoii.github.io
 
-Hub for NatsumeAoii's sites — a single static `index.html` (inline CSS, no
-build step) served from the root of the `main` branch by GitHub Pages.
+Hub for NatsumeAoii's sites — an [Astro](https://astro.new) static site
+(no framework JS shipped) linking the portfolio and live project demos,
+sorted by last update.
 
-It links to:
-
-- **Portfolio** — <https://natsumeaoii.github.io/portfolio/>
-- **Live demos** — Aetheris CharGen, Hardware Tester, Better IGRS, surl,
-  Bensin API, and D&D 5e Quick Reference (each at
-  `natsumeaoii.github.io/<repo>/`)
-- **GitHub** — <https://github.com/NatsumeAoii>
+- Content lives in `src/data/sites.json`; demo cards render from it
+  (`src/components/DemoCard.astro`) and are sorted newest-first at build time.
+- Fonts and project screenshots are served from the portfolio project site
+  on the same domain (`/portfolio/fonts/…`, `/portfolio/projects/…`).
+- Deploys via GitHub Actions (`.github/workflows/deploy.yml`): builds Astro
+  and publishes `dist/` to the `gh-pages` branch, which GitHub Pages serves.
+- Last-update dates refresh weekly via Actions
+  (`.github/workflows/update-dates.yml` runs `scripts/update-dates.mjs`,
+  which reads each linked repo's latest commit, updates `sites.json`,
+  commits any change, and redeploys).
 
 The portfolio itself lives in the `portfolio` repo.
 
-The "Last Update" dates refresh weekly via GitHub Actions
-(`.github/workflows/update-dates.yml` runs `scripts/update-dates.mjs`, which
-reads each linked repo's latest commit, rewrites the dates in `index.html`,
-re-sorts the demo cards newest-first, and commits any change).
+## Development
+
+```bash
+npm install
+npm run dev      # astro dev
+npm run build    # astro build -> dist/
+npm run preview
+```

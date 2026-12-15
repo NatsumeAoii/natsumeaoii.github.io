@@ -15,7 +15,7 @@ concurrency:
 jobs:
   update-dates:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -24,20 +24,47 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm
 
       - name: Refresh last-update dates
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/update-dates.mjs
 
+      - name: Detect changes
+        id: detect
+        run: |
+          if git diff --quiet -- src/data/sites.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Commit changes
+        if: steps.detect.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          if git diff --cached --quiet; then
-            echo "Dates already current."
-            exit 0
-          fi
+          git add src/data/sites.json
           git commit -m "chore: update hub last-update dates"
           git push
+
+      # Pushes made with GITHUB_TOKEN do not trigger the deploy workflow,
+      # so publish from this job when the dates actually changed.
+      - name: Install dependencies
+        if: steps.detect.outputs.changed == 'true'
+        run: npm ci
+
+      - name: Build
+        if: steps.detect.outputs.changed == 'true'
+        run: npm run build
+
+      - name: Deploy to GitHub Pages
+        if: steps.detect.outputs.changed == 'true'
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          force_orphan: true
+          enable_jekyll: false
+          commit_message: "deploy: ${{ github.sha }}"

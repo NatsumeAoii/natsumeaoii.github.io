@@ -1,0 +1,78 @@
+{
+  "features": [
+    {
+      "repo": "portfolio",
+      "idx": "01 — Portfolio",
+      "title": "The portfolio",
+      "description": "Experience, selected work, capabilities, and résumé — the full picture in one page.",
+      "url": "https://natsumeaoii.github.io/portfolio/",
+      "cta": "Open portfolio",
+      "lastUpdate": "2026-12-15"
+    },
+    {
+      "repo": "NatsumeAoii",
+      "idx": "02",
+      "title": "GitHub",
+      "description": "All repositories, including the projects below.",
+      "url": "https://github.com/NatsumeAoii",
+      "cta": "github.com/NatsumeAoii",
+      "lastUpdate": "2026-12-15"
+    }
+  ],
+  "demos": [
+    {
+      "repo": "bensin-api",
+      "title": "Bensin API",
+      "description": "TypeScript REST API serving Pertamina fuel prices by province.",
+      "demo": "https://natsumeaoii.github.io/bensin-api/",
+      "code": "https://github.com/NatsumeAoii/bensin-api",
+      "image": "https://natsumeaoii.github.io/portfolio/projects/bensin.webp",
+      "lastUpdate": "2026-12-15"
+    },
+    {
+      "repo": "Better-IGRS",
+      "title": "Better IGRS",
+      "description": "A faster, leaner IGRS database front end with responsive lookups.",
+      "demo": "https://natsumeaoii.github.io/Better-IGRS/",
+      "code": "https://github.com/NatsumeAoii/Better-IGRS",
+      "image": "https://natsumeaoii.github.io/portfolio/projects/igrs.webp",
+      "lastUpdate": "2026-10-05"
+    },
+    {
+      "repo": "dnd5e-quickref",
+      "title": "D&D 5e Quick Reference",
+      "description": "Quick-reference sheet for D&D 5e (2014 + 2024 rules, curated homebrew).",
+      "demo": "https://natsumeaoii.github.io/dnd5e-quickref/",
+      "code": "https://github.com/NatsumeAoii/dnd5e-quickref",
+      "image": "https://natsumeaoii.github.io/portfolio/projects/dnd5e.webp",
+      "lastUpdate": "2026-08-13"
+    },
+    {
+      "repo": "Hardware-Tester",
+      "title": "Hardware Tester",
+      "description": "Browser app for testing input devices, sensors, display, and network.",
+      "demo": "https://natsumeaoii.github.io/Hardware-Tester/",
+      "code": "https://github.com/NatsumeAoii/Hardware-Tester",
+      "image": "https://natsumeaoii.github.io/portfolio/projects/hardware.webp",
+      "lastUpdate": "2026-06-06"
+    },
+    {
+      "repo": "Aetheris-CharGen",
+      "title": "Aetheris CharGen",
+      "description": "Web-based fantasy character generator built in TypeScript.",
+      "demo": "https://natsumeaoii.github.io/Aetheris-CharGen/",
+      "code": "https://github.com/NatsumeAoii/Aetheris-CharGen",
+      "image": "https://natsumeaoii.github.io/portfolio/projects/aetheris.webp",
+      "lastUpdate": "2026-06-06"
+    },
+    {
+      "repo": "surl",
+      "title": "surl",
+      "description": "A lightweight URL shortener built with TypeScript.",
+      "demo": "https://natsumeaoii.github.io/surl/",
+      "code": "https://github.com/NatsumeAoii/surl",
+      "image": "https://natsumeaoii.github.io/portfolio/projects/surl.webp",
+      "lastUpdate": "2026-05-21"
+    }
+  ]
+}
