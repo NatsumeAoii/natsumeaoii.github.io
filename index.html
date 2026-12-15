@@ -289,6 +289,7 @@
       .row-card .arrow { margin-top: 0; }
 
       .updated {
+        display: block;
         margin: 8px 0 0;
         font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
         font-size: 0.75rem;
@@ -323,16 +324,20 @@
         margin: 24px 0 0;
       }
       .card {
+        position: relative;
         display: flex;
         flex-direction: column;
         overflow: hidden;
         background: var(--card);
         border: 1px solid var(--line);
         border-radius: 16px;
-        text-decoration: none;
         transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s, box-shadow 0.35s;
       }
       .card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: var(--shadow); }
+      .card:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+      .demo-link { text-decoration: none; }
+      .demo-link::after { content: ""; position: absolute; inset: 0; }
+      .demo-link:focus-visible { outline: none; }
       .thumb { aspect-ratio: 16 / 9; overflow: hidden; background: var(--elevate); border-bottom: 1px solid var(--line); }
       .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
       .card:hover .thumb img { transform: scale(1.05); }
@@ -356,6 +361,20 @@
       }
       .card .foot .updated { margin: 0; }
       .card .arrow { margin-top: 0; }
+      .foot-links { display: inline-flex; align-items: center; gap: 18px; }
+      .code-link {
+        position: relative;
+        z-index: 1;
+        padding: 10px 4px;
+        font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+      }
+      .code-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 
       footer {
         display: flex;
@@ -413,7 +432,7 @@
           <span class="idx">01 — Portfolio</span>
           <h2>The portfolio</h2>
           <p>Experience, selected work, capabilities, and résumé — the full picture in one page.</p>
-          <p class="updated">Last Update : 2026-12-15</p>
+          <time class="updated" datetime="2026-12-15">Last Update : 2026-12-15</time>
           <span class="arrow">Open portfolio <span class="glyph" aria-hidden="true">→</span></span>
         </a>
 
@@ -421,7 +440,7 @@
           <div>
             <span class="idx">02</span><h2>GitHub</h2>
             <p>All repositories, including the projects below.</p>
-            <p class="updated">Last Update : 2026-12-15</p>
+            <time class="updated" datetime="2026-12-15">Last Update : 2026-12-15</time>
           </div>
           <span class="arrow">github.com/NatsumeAoii <span class="glyph" aria-hidden="true">→</span></span>
         </a>
@@ -432,95 +451,113 @@
         </div>
 
         <div class="grid">
-          <a class="card rise" style="--d:.46s" href="https://natsumeaoii.github.io/bensin-api/">
+          <div class="card rise" style="--d:.46s">
             <div class="thumb" aria-hidden="true">
               <img src="https://natsumeaoii.github.io/portfolio/projects/bensin.webp" alt="" loading="lazy" width="800" height="450" />
             </div>
             <div class="body">
               <span class="idx">03 — Live demo</span>
-              <h3>Bensin API</h3>
+              <h3><a class="demo-link" href="https://natsumeaoii.github.io/bensin-api/">Bensin API</a></h3>
               <p class="desc">TypeScript REST API serving Pertamina fuel prices by province.</p>
               <div class="foot">
-                <p class="updated">Last Update : 2026-12-15</p>
-                <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                <time class="updated" datetime="2026-12-15">Last Update : 2026-12-15</time>
+                <span class="foot-links">
+                  <a class="code-link" href="https://github.com/NatsumeAoii/bensin-api" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                  <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                </span>
               </div>
             </div>
-          </a>
+          </div>
 
-          <a class="card rise" style="--d:.52s" href="https://natsumeaoii.github.io/Better-IGRS/">
+          <div class="card rise" style="--d:.52s">
             <div class="thumb" aria-hidden="true">
               <img src="https://natsumeaoii.github.io/portfolio/projects/igrs.webp" alt="" loading="lazy" width="800" height="450" />
             </div>
             <div class="body">
               <span class="idx">04 — Live demo</span>
-              <h3>Better IGRS</h3>
+              <h3><a class="demo-link" href="https://natsumeaoii.github.io/Better-IGRS/">Better IGRS</a></h3>
               <p class="desc">A faster, leaner IGRS database front end with responsive lookups.</p>
               <div class="foot">
-                <p class="updated">Last Update : 2026-10-05</p>
-                <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                <time class="updated" datetime="2026-10-05">Last Update : 2026-10-05</time>
+                <span class="foot-links">
+                  <a class="code-link" href="https://github.com/NatsumeAoii/Better-IGRS" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                  <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                </span>
               </div>
             </div>
-          </a>
+          </div>
 
-          <a class="card rise" style="--d:.58s" href="https://natsumeaoii.github.io/dnd5e-quickref/">
+          <div class="card rise" style="--d:.58s">
             <div class="thumb" aria-hidden="true">
               <img src="https://natsumeaoii.github.io/portfolio/projects/dnd5e.webp" alt="" loading="lazy" width="800" height="450" />
             </div>
             <div class="body">
               <span class="idx">05 — Live demo</span>
-              <h3>D&amp;D 5e Quick Reference</h3>
+              <h3><a class="demo-link" href="https://natsumeaoii.github.io/dnd5e-quickref/">D&amp;D 5e Quick Reference</a></h3>
               <p class="desc">Quick-reference sheet for D&amp;D 5e (2014 + 2024 rules, curated homebrew).</p>
               <div class="foot">
-                <p class="updated">Last Update : 2026-08-13</p>
-                <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                <time class="updated" datetime="2026-08-13">Last Update : 2026-08-13</time>
+                <span class="foot-links">
+                  <a class="code-link" href="https://github.com/NatsumeAoii/dnd5e-quickref" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                  <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                </span>
               </div>
             </div>
-          </a>
+          </div>
 
-          <a class="card rise" style="--d:.64s" href="https://natsumeaoii.github.io/Hardware-Tester/">
+          <div class="card rise" style="--d:.64s">
             <div class="thumb" aria-hidden="true">
               <img src="https://natsumeaoii.github.io/portfolio/projects/hardware.webp" alt="" loading="lazy" width="800" height="450" />
             </div>
             <div class="body">
               <span class="idx">06 — Live demo</span>
-              <h3>Hardware Tester</h3>
+              <h3><a class="demo-link" href="https://natsumeaoii.github.io/Hardware-Tester/">Hardware Tester</a></h3>
               <p class="desc">Browser app for testing input devices, sensors, display, and network.</p>
               <div class="foot">
-                <p class="updated">Last Update : 2026-06-06</p>
-                <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                <time class="updated" datetime="2026-06-06">Last Update : 2026-06-06</time>
+                <span class="foot-links">
+                  <a class="code-link" href="https://github.com/NatsumeAoii/Hardware-Tester" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                  <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                </span>
               </div>
             </div>
-          </a>
+          </div>
 
-          <a class="card rise" style="--d:.7s" href="https://natsumeaoii.github.io/Aetheris-CharGen/">
+          <div class="card rise" style="--d:.7s">
             <div class="thumb" aria-hidden="true">
               <img src="https://natsumeaoii.github.io/portfolio/projects/aetheris.webp" alt="" loading="lazy" width="800" height="450" />
             </div>
             <div class="body">
               <span class="idx">07 — Live demo</span>
-              <h3>Aetheris CharGen</h3>
+              <h3><a class="demo-link" href="https://natsumeaoii.github.io/Aetheris-CharGen/">Aetheris CharGen</a></h3>
               <p class="desc">Web-based fantasy character generator built in TypeScript.</p>
               <div class="foot">
-                <p class="updated">Last Update : 2026-06-06</p>
-                <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                <time class="updated" datetime="2026-06-06">Last Update : 2026-06-06</time>
+                <span class="foot-links">
+                  <a class="code-link" href="https://github.com/NatsumeAoii/Aetheris-CharGen" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                  <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                </span>
               </div>
             </div>
-          </a>
+          </div>
 
-          <a class="card rise" style="--d:.76s" href="https://natsumeaoii.github.io/surl/">
+          <div class="card rise" style="--d:.76s">
             <div class="thumb" aria-hidden="true">
               <img src="https://natsumeaoii.github.io/portfolio/projects/surl.webp" alt="" loading="lazy" width="800" height="450" />
             </div>
             <div class="body">
               <span class="idx">08 — Live demo</span>
-              <h3>surl</h3>
+              <h3><a class="demo-link" href="https://natsumeaoii.github.io/surl/">surl</a></h3>
               <p class="desc">A lightweight URL shortener built with TypeScript.</p>
               <div class="foot">
-                <p class="updated">Last Update : 2026-05-21</p>
-                <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                <time class="updated" datetime="2026-05-21">Last Update : 2026-05-21</time>
+                <span class="foot-links">
+                  <a class="code-link" href="https://github.com/NatsumeAoii/surl" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                  <span class="arrow">Demo <span class="glyph" aria-hidden="true">→</span></span>
+                </span>
               </div>
             </div>
-          </a>
+          </div>
         </div>
       </main>
 
@@ -528,6 +565,7 @@
         <span>NatsumeAoii — hub</span>
         <a href="https://natsumeaoii.github.io/portfolio/">Portfolio</a>
         <a href="https://github.com/NatsumeAoii">GitHub</a>
+        <a href="https://github.com/NatsumeAoii/natsumeaoii.github.io">Hub source</a>
         <span class="spacer"></span>
         <span>Static · GitHub Pages</span>
       </footer>

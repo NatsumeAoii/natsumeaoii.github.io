@@ -12,3 +12,8 @@ It links to:
 - **GitHub** — <https://github.com/NatsumeAoii>
 
 The portfolio itself lives in the `portfolio` repo.
+
+The "Last Update" dates refresh weekly via GitHub Actions
+(`.github/workflows/update-dates.yml` runs `scripts/update-dates.mjs`, which
+reads each linked repo's latest commit, rewrites the dates in `index.html`,
+re-sorts the demo cards newest-first, and commits any change).
