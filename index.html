@@ -1,155 +1,187 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Wardana Dwi Mulia | Portofolio</title>
+    <title>NatsumeAoii — Hub</title>
     <meta
       name="description"
-      content="Portofolio Wardana Dwi Mulia, lulusan Teknik Informatika yang bekerja di bidang IT support, quality assurance, pengujian manual, dan manajemen data. Lihat karya pilihan, pengalaman, dan kemampuannya."
+      content="NatsumeAoii hub: portfolio and live demos for projects by NatsumeAoii, all in one place."
     />
-    <meta
-      name="keywords"
-      content="Wardana Dwi Mulia, portofolio, Teknik Informatika, IT Support, Quality Assurance, Pengujian Manual, Manajemen Data, QA, web developer, Indonesia, NatsumeAoii"
-    />
-    <meta name="author" content="Wardana Dwi Mulia" />
-    <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#f3f5f8" />
-    <link rel="canonical" href="https://natsumeaoii.github.io/" />
-
-    <!-- Icons & manifest -->
+    <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15181c" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Wardana Dwi Mulia" />
-    <meta property="og:title" content="Wardana Dwi Mulia | Portofolio" />
-    <meta
-      property="og:description"
-      content="Lulusan Teknik Informatika · IT Support · Quality Assurance · Pengujian Manual · Manajemen Data."
-    />
-    <meta property="og:url" content="https://natsumeaoii.github.io/" />
-    <meta property="og:locale" content="id_ID" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta
-      property="og:image"
-      content="https://natsumeaoii.github.io/og-image.png"
-    />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Wardana Dwi Mulia | Portofolio" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Wardana Dwi Mulia | Portofolio" />
-    <meta
-      name="twitter:description"
-      content="Lulusan Teknik Informatika · IT Support · Quality Assurance · Pengujian Manual · Manajemen Data."
-    />
-    <meta
-      name="twitter:image"
-      content="https://natsumeaoii.github.io/og-image.png"
-    />
-    <meta name="twitter:image:alt" content="Wardana Dwi Mulia | Portofolio" />
-
-    <!-- Structured data: ProfilePage wrapping Person -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        "mainEntity": {
-          "@type": "Person",
-          "name": "Wardana Dwi Mulia",
-          "url": "https://natsumeaoii.github.io/",
-          "image": "https://natsumeaoii.github.io/og-image.png",
-          "jobTitle": "Lulusan Teknik Informatika",
-          "email": "mailto:wardana.dwi.mulia@gmail.com",
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Depok",
-            "addressRegion": "Jawa Barat",
-            "addressCountry": "ID"
-          },
-          "alumniOf": {
-            "@type": "CollegeOrUniversity",
-            "name": "Universitas Indraprasta PGRI"
-          },
-          "knowsAbout": [
-            "Quality Assurance",
-            "Pengujian Manual",
-            "Manajemen Data",
-            "IT Support",
-            "JavaScript",
-            "Node.js",
-            "Java",
-            "Pine Script",
-            "Integrasi API"
-          ],
-          "sameAs": [
-            "https://github.com/NatsumeAoii",
-            "https://www.linkedin.com/in/wardana-dwi-mulia-86aa52181/"
-          ]
+    <link rel="canonical" href="https://natsumeaoii.github.io/" />
+    <style>
+      :root {
+        color-scheme: light;
+        --void: #f3f5f8;
+        --card: #ffffff;
+        --ink: #101828;
+        --muted: #4f5a6b;
+        --line: rgba(16, 24, 40, 0.15);
+        --accent: #2447c9;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --void: #15181c;
+          --card: #1c2026;
+          --ink: #ece9e1;
+          --muted: #a49d91;
+          --line: rgba(236, 233, 225, 0.17);
+          --accent: #e0a33e;
         }
       }
-    </script>
-
-    <!-- Fonts are self-hosted; preload the two used above the fold -->
-    <link
-      rel="preload"
-      href="/fonts/source-serif-4-latin-400-600-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/source-serif-4-latin-400-italic.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <script>
-      // First visits start light and Indonesian. Stored choices win.
-      // Stamps data-initial-theme / data-initial-locale so React's getInitial*()
-      // reads the same values without duplicating the default logic.
-      (function () {
-        var root = document.documentElement;
-        try {
-          var t = localStorage.getItem('portfolio-theme');
-          if (t !== 'light' && t !== 'dark') t = 'light';
-          root.setAttribute('data-theme', t);
-          root.setAttribute('data-initial-theme', t);
-          var themeColor = document.querySelector('meta[name="theme-color"]');
-          if (themeColor) {
-            themeColor.setAttribute('content', t === 'dark' ? '#15181c' : '#f3f5f8');
-          }
-
-          var l = localStorage.getItem('portfolio-locale');
-          if (l !== 'en' && l !== 'id') l = 'id';
-          root.setAttribute('lang', l);
-          root.setAttribute('data-initial-locale', l);
-        } catch (e) {
-          root.setAttribute('data-theme', 'light');
-          root.setAttribute('data-initial-theme', 'light');
-          root.setAttribute('lang', 'id');
-          root.setAttribute('data-initial-locale', 'id');
-        }
-      })();
-    </script>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: var(--void);
+        color: var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { width: min(880px, 100% - 40px); margin: 0 auto; padding: 64px 0 48px; }
+      .kicker {
+        margin: 0 0 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2.2rem, 6vw, 3.4rem);
+        font-weight: 600;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      .lede { margin: 0; max-width: 52ch; color: var(--muted); font-size: 1.05rem; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin: 40px 0 0;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 22px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: inherit;
+        text-decoration: none;
+      }
+      .card:hover { border-color: var(--accent); }
+      .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .card--primary { border-color: var(--accent); }
+      .card h2 { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
+      .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+      .card .go {
+        margin-top: auto;
+        padding-top: 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .section-title {
+        margin: 48px 0 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      footer {
+        margin-top: 56px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+      }
+      footer a { color: var(--muted); }
+      footer a:hover { color: var(--accent); }
+      footer a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    </style>
   </head>
   <body>
-    <div id="root">
-      <noscript>
-        <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;font-family:Georgia,'Times New Roman',serif;background:#f3f5f8;color:#4f5a6b;">
-          <h1 style="font-size:1.75rem;font-weight:600;color:#101828;margin-bottom:0.5rem;">Wardana Dwi Mulia</h1>
-          <p style="max-width:28rem;line-height:1.6;">Portofolio ini adalah aplikasi JavaScript. Aktifkan JavaScript untuk melihat situs lengkap, atau <a href="/Wardana-Dwi-Mulia-CV.pdf" download style="color:#2447c9;">unduh CV saya</a> sebagai gantinya.</p>
+    <div class="wrap">
+      <header>
+        <p class="kicker">Hub / NatsumeAoii</p>
+        <h1>Everything in one place</h1>
+        <p class="lede">
+          Portfolio, live project demos, and source code — start here and pick
+          where to go next.
+        </p>
+      </header>
+
+      <main>
+        <div class="grid">
+          <a class="card card--primary" href="https://natsumeaoii.github.io/portfolio/">
+            <h2>Portfolio</h2>
+            <p>Experience, selected work, capabilities, and résumé.</p>
+            <span class="go">Open portfolio →</span>
+          </a>
+          <a class="card" href="https://github.com/NatsumeAoii">
+            <h2>GitHub</h2>
+            <p>All repositories, including the projects below.</p>
+            <span class="go">github.com/NatsumeAoii →</span>
+          </a>
         </div>
-      </noscript>
+
+        <h2 class="section-title">Live demos</h2>
+        <div class="grid">
+          <a class="card" href="https://natsumeaoii.github.io/Aetheris-CharGen/">
+            <h2>Aetheris CharGen</h2>
+            <p>Web-based fantasy character generator built in TypeScript.</p>
+            <span class="go">Live demo →</span>
+          </a>
+          <a class="card" href="https://natsumeaoii.github.io/Hardware-Tester/">
+            <h2>Hardware Tester</h2>
+            <p>Browser app for testing input devices, sensors, display, and network.</p>
+            <span class="go">Live demo →</span>
+          </a>
+          <a class="card" href="https://natsumeaoii.github.io/Better-IGRS/">
+            <h2>Better IGRS</h2>
+            <p>A faster, leaner IGRS database front end with responsive lookups.</p>
+            <span class="go">Live demo →</span>
+          </a>
+          <a class="card" href="https://natsumeaoii.github.io/surl/">
+            <h2>surl</h2>
+            <p>A lightweight URL shortener built with TypeScript.</p>
+            <span class="go">Live demo →</span>
+          </a>
+          <a class="card" href="https://natsumeaoii.github.io/bensin-api/">
+            <h2>Bensin API</h2>
+            <p>TypeScript REST API serving Pertamina fuel prices by province.</p>
+            <span class="go">Live demo →</span>
+          </a>
+          <a class="card" href="https://natsumeaoii.github.io/dnd5e-quickref/">
+            <h2>D&amp;D 5e Quick Reference</h2>
+            <p>Quick-reference sheet for D&amp;D 5e (2014 + 2024 rules, curated homebrew).</p>
+            <span class="go">Live demo →</span>
+          </a>
+        </div>
+      </main>
+
+      <footer>
+        <span>NatsumeAoii</span>
+        <a href="https://natsumeaoii.github.io/portfolio/">Portfolio</a>
+        <a href="https://github.com/NatsumeAoii">GitHub</a>
+      </footer>
     </div>
-    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
