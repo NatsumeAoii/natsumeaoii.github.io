@@ -4,10 +4,11 @@ Hub for NatsumeAoii's sites — an [Astro](https://astro.new) static site
 (no framework JS shipped) linking the portfolio and live project demos,
 sorted by last update.
 
-- Content lives in `src/data/sites.json`; demo cards render from it
-  (`src/components/DemoCard.astro`) and are sorted newest-first at build time.
-- Fonts and project screenshots are served from the portfolio project site
-  on the same domain (`/portfolio/fonts/…`, `/portfolio/projects/…`).
+- Content lives in `src/data/sites.json`; index rows render from it
+  (`src/components/SiteRow.astro`) and are sorted newest-first at build time.
+- Fonts are served from the portfolio project site on the same domain
+  (`/portfolio/fonts/…`). The page is a plain printed index: hairline rules,
+  dates in mono, no cards or screenshots.
 - Deploys via GitHub Actions (`.github/workflows/deploy.yml`): builds Astro
   and publishes `dist/` to the `gh-pages` branch, which GitHub Pages serves.
 - Last-update dates refresh weekly via Actions
