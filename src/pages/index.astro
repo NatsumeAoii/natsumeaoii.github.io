@@ -178,6 +178,7 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
     --accent: #2447c9;
     --accent-ink: #ffffff;
     --accent-soft: rgba(36, 71, 201, 0.1);
+    --vignette: rgba(16, 24, 40, 0.06);
   }
   /* Graphite & Signal (dark) — same tokens as the portfolio. */
   :root[data-theme="dark"] {
@@ -192,6 +193,7 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
     --accent: #e0a33e;
     --accent-ink: #1a1408;
     --accent-soft: rgba(224, 163, 62, 0.14);
+    --vignette: rgba(0, 0, 0, 0.45);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -204,6 +206,15 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     background-color: var(--void);
+    /* Ledger paper: faint ruled lines on a 32px rhythm under a soft vignette. */
+    background-image:
+      radial-gradient(120% 90% at 50% 0%, transparent 55%, var(--vignette) 100%),
+      repeating-linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--line) 65%, transparent) 0 1px,
+        transparent 1px 32px
+      );
+    background-attachment: fixed;
   }
   ::selection { background: var(--accent-soft); }
   a { color: inherit; }
