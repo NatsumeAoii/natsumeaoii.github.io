@@ -22,8 +22,6 @@ const ICONS: Record<string, string> = {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="3.2"/><path d="M17 4l3.5 6h-7z"/><rect x="14.5" y="13" width="6" height="6"/><path d="M4 15v5M1.5 17.5h5"/></svg>',
   aurora:
     '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="12" r="5.5" fill-opacity="0.35"/><circle cx="15" cy="12" r="5.5" fill-opacity="0.35"/></svg>',
-  'golden-a':
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="14" height="14" rx="3"/><text x="12" y="17.5" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">A</text></svg>',
 };
 ---
 
@@ -50,7 +48,7 @@ const ICONS: Record<string, string> = {
     <h2 id="bgDialogTitle">Background</h2>
     <button class="close-btn" id="bgCloseBtn" type="button" aria-label="Close settings">×</button>
   </div>
-  <p class="hint">Pick a background — it applies instantly and is remembered on this device.</p>
+  <p class="hint">Pick a background — it applies instantly and is remembered on this device. Effects marked <span class="badge badge-inline" aria-hidden="true">A</span> are animated.</p>
   <div class="options" role="radiogroup" aria-label="Background effect">
     {
       BACKGROUNDS.map((bg) => (
@@ -61,6 +59,14 @@ const ICONS: Record<string, string> = {
             <span class="label">{bg.label}</span>
             <span class="desc">{bg.hint}</span>
           </span>
+          {
+            bg.animated && (
+              <>
+                <span class="badge" aria-hidden="true">A</span>
+                <span class="sr-only">animated</span>
+              </>
+            )
+          }
         </label>
       ))
     }
@@ -166,6 +172,30 @@ const ICONS: Record<string, string> = {
   .swatch { display: flex; width: 28px; height: 28px; flex: none; color: var(--muted); }
   .swatch svg { width: 100%; height: 100%; }
   .option:has(input:checked) .swatch { color: var(--accent); }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex: none;
+    margin-left: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .badge-inline { width: 18px; height: 18px; font-size: 0.68rem; vertical-align: -3px; margin-left: 0; }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
   .texts { min-width: 0; }
   .label { display: block; font-weight: 600; line-height: 1.25; }
   .desc { display: block; font-size: 0.88rem; line-height: 1.35; color: var(--muted); }
