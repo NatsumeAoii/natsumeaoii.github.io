@@ -1,14 +1,16 @@
-// Jakarta weather averaged across three free, no-key APIs:
-//   - Open-Meteo        (api.open-meteo.com)   temp/humidity/wind in km/h
+// Jakarta weather averaged across free, no-key sources:
+//   - Open-Meteo models ECMWF IFS / ICON / GFS (api.open-meteo.com)
 //   - wttr.in           (wttr.in)              temp/humidity/wind in km/h
 //   - MET Norway        (api.met.no)           temp/humidity, wind in m/s (×3.6)
+// Candidates tested and rejected: BMKG (no CORS header, browser-blocked),
+// 7Timer (implausible readings for Jakarta), Meteostat bulk (data lags by months).
 // Sources are fetched in parallel with allSettled: the widget shows the
 // average of whichever responded, and only fails when none of them do.
 
 const LAT = -6.2088;
 const LON = 106.8456;
 const REFRESH_MS = 15 * 60 * 1000;
-const SOURCE_ORDER = ['Open-Meteo', 'wttr.in', 'MET Norway'];
+const SOURCE_ORDER = ['ECMWF', 'ICON', 'GFS', 'wttr.in', 'MET Norway'];
 
 interface Observation {
   source: string;
@@ -73,17 +75,22 @@ function metLabel(symbol: string | undefined): string | undefined {
   return symbol.replace(/_/g, ' ');
 }
 
-async function fromOpenMeteo(): Promise<Observation> {
+// One Open-Meteo call per weather model (ECMWF / ICON / GFS): each model is
+// an independent ensemble member whose reading joins the multi-source average.
+async function fromOpenMeteoModel(model: string, source: string, withCode = false): Promise<Observation> {
+  const vars = withCode
+    ? 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m'
+    : 'temperature_2m,relative_humidity_2m,wind_speed_10m';
   const j = await fetchJson(
-    `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
-      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FJakarta',
+    `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&models=${model}` +
+      `&current=${vars}&timezone=Asia%2FJakarta`,
   );
   return {
-    source: 'Open-Meteo',
+    source,
     tempC: finite(j.current.temperature_2m),
     humidity: finite(j.current.relative_humidity_2m),
     windKph: finite(j.current.wind_speed_10m),
-    condition: wmoLabel(finite(j.current.weather_code)),
+    condition: withCode ? wmoLabel(finite(j.current.weather_code)) : undefined,
   };
 }
 
@@ -116,6 +123,14 @@ async function fromMetNorway(): Promise<Observation> {
   };
 }
 
+const FETCHERS: (() => Promise<Observation>)[] = [
+  () => fromOpenMeteoModel('ecmwf_ifs025', 'ECMWF', true),
+  () => fromOpenMeteoModel('icon_seamless', 'ICON'),
+  () => fromOpenMeteoModel('gfs_seamless', 'GFS'),
+  fromWttr,
+  fromMetNorway,
+];
+
 export function averageObservations(observations: Observation[]): WeatherSummary {
   const avg = (values: number[]): number =>
     values.reduce((sum, v) => sum + v, 0) / values.length;
@@ -132,7 +147,7 @@ export function averageObservations(observations: Observation[]): WeatherSummary
 }
 
 export async function fetchJakartaWeather(): Promise<WeatherSummary> {
-  const results = await Promise.allSettled([fromOpenMeteo(), fromWttr(), fromMetNorway()]);
+  const results = await Promise.allSettled(FETCHERS.map((f) => f()));
   const observations = results
     .filter((r): r is PromiseFulfilledResult<Observation> => r.status === 'fulfilled')
     .map((r) => r.value);
@@ -174,7 +189,7 @@ export function initJakartaWeather(): void {
     // instead of waiting for the slowest source.
     const arrived: Observation[] = [];
     await Promise.allSettled(
-      [fromOpenMeteo, fromWttr, fromMetNorway].map((fetchOne) =>
+      FETCHERS.map((fetchOne) =>
         fetchOne()
           .then((obs) => {
             arrived.push(obs);
