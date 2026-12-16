@@ -36,6 +36,7 @@ const { site, wide = false } = Astro.props;
 <style>
   .card {
     position: relative;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -52,12 +53,12 @@ const { site, wide = false } = Astro.props;
     background-size: 0% 2px;
     background-repeat: no-repeat;
     background-position: 0 96%;
-    transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-size 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .demo-link::after { content: ""; position: absolute; inset: 0; }
   .demo-link:focus-visible { outline: none; }
   .card:hover .demo-link { background-size: 100% 2px; }
-  .card:hover .demo-cta { text-decoration: underline; text-underline-offset: 4px; }
+  .card:hover .demo-cta { color: var(--accent); }
   .thumb { aspect-ratio: 16 / 9; overflow: hidden; background: var(--elevate); border-bottom: 1px solid var(--line); }
   .thumb img {
     display: block;
@@ -65,7 +66,7 @@ const { site, wide = false } = Astro.props;
     height: 100%;
     object-fit: cover;
     filter: saturate(0.72) contrast(1.03);
-    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s;
   }
   .card:hover .thumb img { transform: scale(1.03); filter: none; }
   .body { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
@@ -82,11 +83,19 @@ const { site, wide = false } = Astro.props;
   }
   .foot .updated { margin: 0; white-space: nowrap; }
   .foot-links { display: inline-flex; align-items: baseline; gap: 18px; }
-  .demo-cta { font-size: 0.98rem; color: var(--ink); }
+  .demo-cta {
+    font-size: 0.98rem;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
   .code-link {
     position: relative;
     z-index: 1;
-    padding: 8px 2px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 8px;
     font-size: 0.98rem;
     color: var(--muted);
     text-decoration: underline;
