@@ -43,7 +43,7 @@ const { site, wide = false } = Astro.props;
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 10px;
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s;
+    transition: transform 0.3s var(--ease-out), border-color 0.3s;
   }
   .card:hover { transform: translateY(-3px); border-color: var(--line-strong); }
   .card:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -53,7 +53,7 @@ const { site, wide = false } = Astro.props;
     background-size: 0% 2px;
     background-repeat: no-repeat;
     background-position: 0 96%;
-    transition: background-size 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-size 0.25s var(--ease-out);
   }
   .demo-link::after { content: ""; position: absolute; inset: 0; }
   .demo-link:focus-visible { outline: none; }
@@ -66,7 +66,7 @@ const { site, wide = false } = Astro.props;
     height: 100%;
     object-fit: cover;
     filter: saturate(0.72) contrast(1.03);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s;
+    transition: transform 0.3s var(--ease-out), filter 0.3s;
   }
   .card:hover .thumb img { transform: scale(1.03); filter: none; }
   .body { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
@@ -102,6 +102,11 @@ const { site, wide = false } = Astro.props;
     text-underline-offset: 4px;
   }
   .code-link:hover { color: var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover, .card:hover .thumb img { transform: none; }
+    .card:hover .demo-link { background-size: 0% 2px; }
+  }
 
   /* The newest demo leads the grid as a wide plate instead of another tile. */
   @media (min-width: 900px) {
