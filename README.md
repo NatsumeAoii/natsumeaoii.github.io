@@ -42,6 +42,10 @@ to the browser.
   header. Your choice is remembered per device and applied before first
   paint (no flash). My tokens match the portfolio's "Salt & Cobalt" /
   "Graphite & Signal" palettes.
+- **Jakarta widgets** — a live Jakarta clock and a weather card. I fetch
+  weather from three free, no-key APIs (Open-Meteo, wttr.in, MET Norway) in
+  parallel and show the average temperature, humidity, and wind across
+  whichever responded, with each source's temperature listed underneath.
 - **Self-updating dates** — I refresh the `Last Update :` dates weekly with
   a GitHub Action that reads each linked repo's latest commit (see
   [Workflows](#workflows)), so the ordering stays true without me
@@ -60,6 +64,7 @@ to the browser.
 | Styling | Scoped CSS in components + global tokens in `src/pages/index.astro` |
 | Backgrounds | Canvas 2D (`src/background/engine.ts`) |
 | Fonts / screenshots | Self-hosted, served from my portfolio project site on the same domain (`/portfolio/fonts/…`, `/portfolio/projects/…`) |
+| Weather data | Open-Meteo + wttr.in + MET Norway (free, no key; averaged client-side) |
 | CI/CD | GitHub Actions → `dist/` published to the `gh-pages` branch |
 | Hosting | GitHub Pages (legacy branch deploy from `gh-pages`) |
 
@@ -95,8 +100,11 @@ npm run preview   # serve the production build locally
 │   │   └── DemoCard.astro            # one live-demo card
 │   ├── data/
 │   │   └── sites.json      # all my content and lastUpdate dates
-│   └── pages/
-│       └── index.astro     # the whole page (layout, tokens, theme script)
+│   ├── pages/
+│   │   └── index.astro     # the whole page (layout, tokens, theme script)
+│   └── widgets/
+│       ├── clock.ts        # live Asia/Jakarta clock
+│       └── weather.ts      # multi-source weather fetching + averaging
 ├── astro.config.mjs
 ├── package.json
 └── tsconfig.json

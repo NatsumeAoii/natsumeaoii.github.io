@@ -75,6 +75,22 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
         </aside>
       </section>
 
+      <section class="widgets" aria-label="Widgets">
+        <div class="widget">
+          <p class="widget-label">Jakarta time</p>
+          <p class="clock" id="jakartaClock">--:--:--</p>
+          <p class="widget-sub" id="jakartaDate">—</p>
+        </div>
+        <div class="widget">
+          <p class="widget-label">Jakarta weather</p>
+          <p class="weather-temp" id="weatherTemp">…</p>
+          <p class="widget-sub" id="weatherDesc" aria-live="polite">Loading weather…</p>
+          <p class="weather-meta" id="weatherMeta"></p>
+          <p class="weather-sources" id="weatherSources"></p>
+          <button class="retry-btn" id="weatherRetry" type="button" hidden>Retry</button>
+        </div>
+      </section>
+
       <main>
         <a class="feature" href={portfolio.url}>
           <h2>{portfolio.title}</h2>
@@ -135,7 +151,11 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
     </script>
     <script>
       import { initBackground } from '../background/engine';
+      import { initJakartaClock } from '../widgets/clock';
+      import { initJakartaWeather } from '../widgets/weather';
       initBackground(document.getElementById('bgCanvas'));
+      initJakartaClock();
+      initJakartaWeather();
     </script>
   </body>
 </html>
@@ -326,6 +346,49 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
   .colophon dl div:first-child { border-top: 0; padding-top: 2px; }
   .colophon dt { color: var(--muted); }
   .colophon dd { margin: 0; font-weight: 600; }
+
+  /* ---------- Widgets ---------- */
+  .widgets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 40px;
+  }
+  .widget {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 22px 22px;
+  }
+  .widget-label { margin: 0; font-style: italic; color: var(--muted); }
+  .clock {
+    margin: 6px 0 0;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .widget-sub { margin: 6px 0 0; color: var(--muted); }
+  .weather-temp { margin: 6px 0 0; font-size: 2rem; font-weight: 600; line-height: 1.1; }
+  .weather-meta { margin: 4px 0 0; color: var(--muted); }
+  .weather-sources { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+  .retry-btn {
+    margin-top: 12px;
+    min-height: 44px;
+    padding: 8px 18px;
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .retry-btn:hover { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 720px) {
+    .widgets { grid-template-columns: 1fr; }
+  }
 
   /* ---------- Feature / row cards ---------- */
   .feature {

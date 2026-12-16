@@ -1,0 +1,203 @@
+// Jakarta weather averaged across three free, no-key APIs:
+//   - Open-Meteo        (api.open-meteo.com)   temp/humidity/wind in km/h
+//   - wttr.in           (wttr.in)              temp/humidity/wind in km/h
+//   - MET Norway        (api.met.no)           temp/humidity, wind in m/s (×3.6)
+// Sources are fetched in parallel with allSettled: the widget shows the
+// average of whichever responded, and only fails when none of them do.
+
+const LAT = -6.2088;
+const LON = 106.8456;
+const REFRESH_MS = 15 * 60 * 1000;
+const SOURCE_ORDER = ['Open-Meteo', 'wttr.in', 'MET Norway'];
+
+interface Observation {
+  source: string;
+  tempC: number;
+  humidity: number;
+  windKph: number;
+  condition?: string;
+}
+
+export interface WeatherSummary {
+  tempC: number;
+  humidity: number;
+  windKph: number;
+  condition: string;
+  sources: Observation[];
+}
+
+async function fetchJson(url: string, timeoutMs = 6000): Promise<any> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function finite(value: unknown): number {
+  const n = typeof value === 'string' ? Number.parseFloat(value) : (value as number);
+  if (!Number.isFinite(n)) throw new Error('non-numeric value');
+  return n;
+}
+
+function wmoLabel(code: number): string {
+  if (code === 0) return 'Clear';
+  if (code === 1 || code === 2) return 'Partly cloudy';
+  if (code === 3) return 'Overcast';
+  if (code === 45 || code === 48) return 'Foggy';
+  if (code >= 51 && code <= 57) return 'Drizzle';
+  if (code >= 61 && code <= 67) return 'Rain';
+  if (code >= 71 && code <= 77) return 'Snow';
+  if (code >= 80 && code <= 82) return 'Rain showers';
+  if (code >= 85 && code <= 86) return 'Snow showers';
+  if (code >= 95) return 'Thunderstorm';
+  return '—';
+}
+
+function metLabel(symbol: string | undefined): string | undefined {
+  if (!symbol) return undefined;
+  if (symbol.includes('thunder')) return 'Thunderstorm';
+  if (symbol.includes('heavyrain')) return 'Heavy rain';
+  if (symbol.includes('rain')) return 'Rain';
+  if (symbol.includes('drizzle')) return 'Drizzle';
+  if (symbol.includes('snow')) return 'Snow';
+  if (symbol.includes('fog')) return 'Foggy';
+  if (symbol.includes('partlycloudy')) return 'Partly cloudy';
+  if (symbol.includes('cloudy')) return 'Cloudy';
+  if (symbol.includes('fair')) return 'Fair';
+  if (symbol.includes('clearsky')) return 'Clear';
+  return symbol.replace(/_/g, ' ');
+}
+
+async function fromOpenMeteo(): Promise<Observation> {
+  const j = await fetchJson(
+    `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
+      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FJakarta',
+  );
+  return {
+    source: 'Open-Meteo',
+    tempC: finite(j.current.temperature_2m),
+    humidity: finite(j.current.relative_humidity_2m),
+    windKph: finite(j.current.wind_speed_10m),
+    condition: wmoLabel(finite(j.current.weather_code)),
+  };
+}
+
+async function fromWttr(): Promise<Observation> {
+  const j = await fetchJson('https://wttr.in/Jakarta?format=j1');
+  const c = j.current_condition[0];
+  return {
+    source: 'wttr.in',
+    tempC: finite(c.temp_C),
+    humidity: finite(c.humidity),
+    windKph: finite(c.windspeedKmph),
+    condition: c.weatherDesc?.[0]?.value,
+  };
+}
+
+async function fromMetNorway(): Promise<Observation> {
+  const j = await fetchJson(
+    `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${LAT}&lon=${LON}`,
+  );
+  const t = j.properties.timeseries[0];
+  const details = t.data.instant.details;
+  const symbol =
+    t.data.next_1_hours?.summary?.symbol_code ?? t.data.next_6_hours?.summary?.symbol_code;
+  return {
+    source: 'MET Norway',
+    tempC: finite(details.air_temperature),
+    humidity: finite(details.relative_humidity),
+    windKph: finite(details.wind_speed) * 3.6, // m/s -> km/h
+    condition: metLabel(symbol),
+  };
+}
+
+export function averageObservations(observations: Observation[]): WeatherSummary {
+  const avg = (values: number[]): number =>
+    values.reduce((sum, v) => sum + v, 0) / values.length;
+  return {
+    tempC: avg(observations.map((o) => o.tempC)),
+    humidity: avg(observations.map((o) => o.humidity)),
+    windKph: avg(observations.map((o) => o.windKph)),
+    condition:
+      [...observations]
+        .sort((a, b) => SOURCE_ORDER.indexOf(a.source) - SOURCE_ORDER.indexOf(b.source))
+        .find((o) => o.condition)?.condition ?? '—',
+    sources: observations,
+  };
+}
+
+export async function fetchJakartaWeather(): Promise<WeatherSummary> {
+  const results = await Promise.allSettled([fromOpenMeteo(), fromWttr(), fromMetNorway()]);
+  const observations = results
+    .filter((r): r is PromiseFulfilledResult<Observation> => r.status === 'fulfilled')
+    .map((r) => r.value);
+  if (observations.length === 0) throw new Error('all weather sources failed');
+  return averageObservations(observations);
+}
+
+export function initJakartaWeather(): void {
+  const tempEl = document.getElementById('weatherTemp');
+  const descEl = document.getElementById('weatherDesc');
+  const metaEl = document.getElementById('weatherMeta');
+  const sourcesEl = document.getElementById('weatherSources');
+  const retryBtn = document.getElementById('weatherRetry') as HTMLButtonElement | null;
+  if (!tempEl || !descEl) return;
+
+  let refreshing = false;
+
+  function render(w: WeatherSummary): void {
+    tempEl!.textContent = `${Math.round(w.tempC)}°C`;
+    descEl!.textContent = w.condition;
+    if (metaEl) {
+      metaEl.textContent = `${Math.round(w.humidity)}% humidity · wind ${Math.round(w.windKph)} km/h`;
+    }
+    if (sourcesEl) {
+      const ordered = [...w.sources].sort(
+        (a, b) => SOURCE_ORDER.indexOf(a.source) - SOURCE_ORDER.indexOf(b.source),
+      );
+      sourcesEl.textContent = `Average of ${ordered.length} source${ordered.length === 1 ? '' : 's'} — ${ordered
+        .map((s) => `${s.source} ${Math.round(s.tempC)}°`)
+        .join(' · ')}`;
+    }
+  }
+
+  async function refresh(): Promise<void> {
+    if (refreshing) return;
+    refreshing = true;
+    if (retryBtn) retryBtn.hidden = true;
+    // Progressive: paint each result as it arrives, refining the average,
+    // instead of waiting for the slowest source.
+    const arrived: Observation[] = [];
+    await Promise.allSettled(
+      [fromOpenMeteo, fromWttr, fromMetNorway].map((fetchOne) =>
+        fetchOne()
+          .then((obs) => {
+            arrived.push(obs);
+            render(averageObservations(arrived));
+          })
+          .catch(() => {}),
+      ),
+    );
+    if (arrived.length === 0) {
+      tempEl!.textContent = '—';
+      descEl!.textContent = 'Weather unavailable right now.';
+      if (metaEl) metaEl.textContent = '';
+      if (sourcesEl) sourcesEl.textContent = '';
+      if (retryBtn) retryBtn.hidden = false;
+    }
+    refreshing = false;
+  }
+
+  retryBtn?.addEventListener('click', () => {
+    void refresh();
+  });
+  void refresh();
+  window.setInterval(() => {
+    void refresh();
+  }, REFRESH_MS);
+}
