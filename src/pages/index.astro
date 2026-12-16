@@ -1,16 +1,15 @@
 ---
-import SiteRow from '../components/SiteRow.astro';
+import DemoCard from '../components/DemoCard.astro';
 import sites from '../data/sites.json';
 
-// One index, newest update first. Ties keep portfolio, then GitHub, first.
-const entries = [
-  ...sites.features.map((s) => ({ title: s.title, description: s.description, url: s.url, code: s.code, lastUpdate: s.lastUpdate })),
-  ...sites.demos.map((s) => ({ title: s.title, description: s.description, url: s.demo, code: s.code, lastUpdate: s.lastUpdate })),
-].sort((a, b) => b.lastUpdate.localeCompare(a.lastUpdate));
-
+const portfolio = sites.features[0];
+const github = sites.features[1];
+// Demo cards always render newest-first, wherever the dates came from.
+const demos = [...sites.demos].sort((a, b) => b.lastUpdate.localeCompare(a.lastUpdate));
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const newest = entries.map((e) => e.lastUpdate).sort().at(-1);
+const newest = [...sites.features, ...sites.demos].map((s) => s.lastUpdate).sort().at(-1);
 const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0, 4)}`;
+const delays = ['.46s', '.52s', '.58s', '.64s', '.7s', '.76s'];
 ---
 
 <!doctype html>
@@ -48,45 +47,84 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
   <body>
     <div class="wrap">
       <header class="bar">
-        <a class="wordmark" href="https://natsumeaoii.github.io/">NatsumeAoii</a>
+        <a class="wordmark" href="https://natsumeaoii.github.io/">NatsumeAoii<span>/ Hub</span></a>
         <nav aria-label="Primary">
           <a href="https://natsumeaoii.github.io/portfolio/">Portfolio</a>
           <a href="https://github.com/NatsumeAoii">GitHub</a>
-          <button class="theme-btn" id="themeToggle" type="button" aria-pressed="false">Dark</button>
+          <button class="theme-btn" id="themeToggle" type="button" aria-pressed="false">
+            <span id="themeIcon" aria-hidden="true">☾</span><span id="themeLabel">Dark</span>
+          </button>
         </nav>
       </header>
 
+      <section class="hero">
+        <p class="kicker rise" style="--d:0s">Hub — natsumeaoii.github.io</p>
+        <h1 class="rise" style="--d:.08s">Everything,<br /><em>one place.</em></h1>
+        <p class="lede rise" style="--d:.16s">
+          Portfolio, live project demos, and source code — every site I publish,
+          sorted by last update, newest first.
+        </p>
+        <p class="meta-row rise" style="--d:.24s">
+          <span><strong>08</strong> sites</span>
+          <span><strong>06</strong> live demos</span>
+          <span>Updated <strong>{updatedLabel}</strong></span>
+        </p>
+      </section>
+
       <main>
-        <div class="intro">
-          <h1>Index</h1>
-          <p>
-            Every site under natsumeaoii.github.io, plus the GitHub profile —
-            ordered by latest commit, refreshed weekly.
-          </p>
+        <a class="feature rise" style="--d:.3s" href={portfolio.url}>
+          <span class="idx">{portfolio.idx}</span>
+          <h2>{portfolio.title}</h2>
+          <p>{portfolio.description}</p>
+          <time class="updated" datetime={portfolio.lastUpdate}>Last Update : {portfolio.lastUpdate}</time>
+          <span class="arrow">{portfolio.cta} <span class="glyph" aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="row-card rise" style="--d:.36s" href={github.url}>
+          <div>
+            <span class="idx">{github.idx}</span><h2>{github.title}</h2>
+            <p>{github.description}</p>
+            <time class="updated" datetime={github.lastUpdate}>Last Update : {github.lastUpdate}</time>
+          </div>
+          <span class="arrow">{github.cta} <span class="glyph" aria-hidden="true">→</span></span>
+        </a>
+
+        <div class="section-head rise" style="--d:.42s">
+          <h2>Live demos</h2>
+          <p>Sorted by last update — newest first</p>
         </div>
 
-        <ul class="index-list">
-          {entries.map((entry) => <SiteRow entry={entry} />)}
-        </ul>
+        <div class="grid">
+          {
+            demos.map((site, i) => (
+              <DemoCard site={site} num={String(i + 3).padStart(2, '0')} delay={delays[i] ?? '.76s'} />
+            ))
+          }
+        </div>
       </main>
 
       <footer>
         <span>NatsumeAoii — hub</span>
+        <a href="https://natsumeaoii.github.io/portfolio/">Portfolio</a>
+        <a href="https://github.com/NatsumeAoii">GitHub</a>
         <a href="https://github.com/NatsumeAoii/natsumeaoii.github.io">Hub source</a>
         <span class="spacer"></span>
-        <span>Updated {updatedLabel}</span>
+        <span>Static · GitHub Pages</span>
       </footer>
     </div>
 
     <script>
       (function () {
         var btn = document.getElementById('themeToggle');
-        if (!btn) return;
+        var icon = document.getElementById('themeIcon');
+        var label = document.getElementById('themeLabel');
+        if (!btn || !icon || !label) return;
         function sync() {
           var dark = document.documentElement.getAttribute('data-theme') === 'dark';
           btn.setAttribute('aria-pressed', String(dark));
           btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-          btn.textContent = dark ? 'Light' : 'Dark';
+          icon.textContent = dark ? '☀' : '☾';
+          label.textContent = dark ? 'Light' : 'Dark';
         }
         sync();
         btn.addEventListener('click', function () {
@@ -132,6 +170,16 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
       U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
       U+2212, U+2215, U+FEFF, U+FFFD;
   }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("https://natsumeaoii.github.io/portfolio/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+      U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+      U+2212, U+2215, U+FEFF, U+FFFD;
+  }
 
   /* Salt & Cobalt (light) — same tokens as the portfolio. */
   :root {
@@ -140,11 +188,13 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
     --card: #ffffff;
     --ink: #101828;
     --muted: #4f5a6b;
-    --line: rgba(16, 24, 40, 0.22);
-    --line-strong: rgba(16, 24, 40, 0.55);
+    --line: rgba(16, 24, 40, 0.15);
+    --line-strong: rgba(16, 24, 40, 0.5);
     --elevate: #e6eaf1;
     --accent: #2447c9;
-    --accent-soft: rgba(36, 71, 201, 0.12);
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(36, 71, 201, 0.1);
+    --shadow: 0 18px 40px -18px rgba(16, 24, 40, 0.28);
   }
   /* Graphite & Signal (dark) — same tokens as the portfolio. */
   :root[data-theme="dark"] {
@@ -153,98 +203,256 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
     --card: #1c2026;
     --ink: #ece9e1;
     --muted: #a49d91;
-    --line: rgba(236, 233, 225, 0.22);
-    --line-strong: rgba(236, 233, 225, 0.5);
+    --line: rgba(236, 233, 225, 0.17);
+    --line-strong: rgba(236, 233, 225, 0.42);
     --elevate: #242931;
     --accent: #e0a33e;
-    --accent-soft: rgba(224, 163, 62, 0.16);
+    --accent-ink: #1a1408;
+    --accent-soft: rgba(224, 163, 62, 0.14);
+    --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
     min-height: 100dvh;
-    background: var(--void);
     color: var(--ink);
     font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
-    font-size: 17px;
-    line-height: 1.55;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    background-color: var(--void);
+    background-image:
+      radial-gradient(60rem 30rem at 80% -10%, var(--accent-soft), transparent 65%),
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: auto, 44px 44px, 44px 44px;
+    background-position: 0 0, 0 0, 0 0;
   }
   ::selection { background: var(--accent-soft); }
   a { color: inherit; }
   a:focus-visible, button:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 
-  .wrap { width: min(760px, 100% - 40px); margin: 0 auto; padding-bottom: 40px; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .rise { animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0s); }
+  @media (prefers-reduced-motion: reduce) {
+    .rise { animation: none; }
+    *, *::before, *::after { transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+
+  .wrap { width: min(1040px, 100% - 40px); margin: 0 auto; }
 
   /* ---------- Header ---------- */
   .bar {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 26px 0 16px;
-    border-bottom: 2px solid var(--ink);
+    padding: 22px 0 18px;
+    border-bottom: 1px solid var(--line-strong);
   }
-  .wordmark { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
-  .bar nav { display: flex; align-items: baseline; gap: 22px; }
+  .wordmark { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
+  .wordmark span {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-left: 8px;
+    vertical-align: super;
+  }
+  .bar nav { display: flex; align-items: center; gap: 20px; }
   .bar nav a {
-    font-size: 0.95rem;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     text-decoration: none;
-    padding: 6px 0;
+    color: var(--muted);
+    padding: 10px 2px;
   }
-  .bar nav a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  .bar nav a:hover { color: var(--accent); }
   .theme-btn {
-    font: inherit;
-    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--ink);
-    background: none;
-    border: 0;
-    padding: 6px 0;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
     cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
-  .theme-btn:hover { color: var(--accent); }
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-  /* ---------- Intro ---------- */
-  .intro { padding: 44px 0 34px; }
-  .intro h1 {
+  /* ---------- Hero ---------- */
+  .hero { padding: 72px 0 8px; }
+  .kicker {
+    margin: 0 0 16px;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h1 {
     margin: 0;
-    font-size: 2.4rem;
+    max-width: 12ch;
+    font-size: clamp(3rem, 10vw, 6.2rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+  }
+  h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
+  .lede { margin: 24px 0 0; max-width: 54ch; font-size: 1.15rem; color: var(--muted); }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 28px 0 0;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .meta-row strong { color: var(--ink); font-weight: 500; }
+
+  /* ---------- Feature / row cards ---------- */
+  .feature {
+    display: block;
+    margin: 48px 0 0;
+    padding: 34px 36px;
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .feature:hover { transform: translateY(-3px); }
+  .feature .idx, .row-card .idx {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+  .feature h2 {
+    margin: 10px 0 6px;
+    font-size: clamp(1.9rem, 4.5vw, 2.8rem);
     font-weight: 600;
     line-height: 1.05;
     letter-spacing: -0.02em;
   }
-  .intro p { margin: 14px 0 0; max-width: 62ch; color: var(--muted); }
+  .feature p { margin: 0; max-width: 52ch; color: var(--muted); font-size: 1.05rem; }
+  .arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .arrow .glyph { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .feature:hover .glyph, .row-card:hover .glyph { transform: translateX(6px); }
 
-  /* ---------- Index list ---------- */
-  .index-list { margin: 0; padding: 0; list-style: none; }
+  .row-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 16px 0 0;
+    padding: 22px 28px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    text-decoration: none;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s;
+  }
+  .row-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .row-card h2 { display: inline; margin: 0 0 0 12px; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; }
+  .row-card p { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .row-card .arrow { margin-top: 0; }
 
-  /* ---------- Footer ---------- */
+  .updated {
+    display: block;
+    margin: 8px 0 0;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 64px 0 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .section-head h2 { margin: 0; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.01em; }
+  .section-head p {
+    margin: 0;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin: 24px 0 0;
+  }
+
   footer {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 24px;
-    margin-top: 48px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-    font-size: 0.92rem;
+    align-items: center;
+    gap: 8px 26px;
+    margin: 72px 0 0;
+    padding: 22px 0 36px;
+    border-top: 1px solid var(--line-strong);
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
     color: var(--muted);
   }
-  footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; padding: 4px 0; }
-  footer a:hover { color: var(--accent); }
+  footer a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+  footer a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
   footer .spacer { flex: 1; }
 
   @media (max-width: 560px) {
+    .hero { padding-top: 48px; }
+    .feature { padding: 26px 24px; }
     .bar nav a { display: none; }
-    .intro { padding: 36px 0 28px; }
-    .intro h1 { font-size: 2rem; }
   }
 </style>
