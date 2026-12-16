@@ -19,7 +19,7 @@ No framework runtime ships to the browser.
 - **Content as data** — everything on the page comes from
   `src/data/sites.json`. Demo cards render from it and are sorted
   newest-first at build time, so ordering is always derived from the dates.
-- **10 selectable backgrounds** — a settings button (sliders icon, top-right)
+- **11 selectable backgrounds** — a settings button (sliders icon, top-right)
   opens a native `<dialog>` where visitors pick an effect. The choice applies
   instantly, is remembered on the device (`localStorage`), and every effect
   works in light and dark themes:
@@ -36,6 +36,7 @@ No framework runtime ships to the browser.
   | Rain | Fine diagonal rain |
   | Shapes | Drifting outlined geometry |
   | Aurora | Slow pools of accent-colored light |
+  | Golden A | Gold letter As that swell under your cursor |
 
 - **Light/dark theme** — follows the OS by default, toggle in the header,
   remembered per device, applied before first paint (no flash). Tokens match

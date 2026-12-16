@@ -19,6 +19,7 @@ export const BACKGROUNDS: BackgroundDef[] = [
   { id: 'rain', label: 'Rain', hint: 'Fine diagonal rain' },
   { id: 'shapes', label: 'Shapes', hint: 'Drifting outlined geometry' },
   { id: 'aurora', label: 'Aurora', hint: 'Slow pools of accent light' },
+  { id: 'golden-a', label: 'Golden A', hint: 'Gold letter As that swell under your cursor' },
 ];
 
 const STORAGE_KEY = 'hub-background';
@@ -28,6 +29,7 @@ interface Star { x: number; y: number; r: number; phase: number; speed: number; 
 interface Node { x: number; y: number; vx: number; vy: number }
 interface Drop { x: number; y: number; len: number; speed: number }
 interface Shape { x: number; y: number; size: number; rot: number; vr: number; vx: number; vy: number; kind: number }
+interface AItem { x: number; y: number; size: number; rot: number; boxed: boolean; alpha: number }
 
 export function initBackground(canvas: HTMLCanvasElement | null): void {
   if (!canvas || !canvas.getContext) return;
@@ -51,6 +53,7 @@ export function initBackground(canvas: HTMLCanvasElement | null): void {
   let nodes: Node[] | null = null;
   let drops: Drop[] | null = null;
   let shapes: Shape[] | null = null;
+  let aField: AItem[] | null = null;
 
   const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
   const palette = () => {
@@ -101,6 +104,23 @@ export function initBackground(canvas: HTMLCanvasElement | null): void {
         kind: Math.floor(Math.random() * 4),
       }));
     }
+    if (!aField) {
+      aField = [];
+      const CELL = 64;
+      for (let cy = CELL / 2; cy < h; cy += CELL) {
+        for (let cx = CELL / 2; cx < w; cx += CELL) {
+          if (Math.random() < 0.28) continue;
+          aField.push({
+            x: cx + (Math.random() - 0.5) * 28,
+            y: cy + (Math.random() - 0.5) * 28,
+            size: 13 + Math.random() * 10,
+            rot: (Math.random() - 0.5) * 0.35,
+            boxed: Math.random() < 0.3,
+            alpha: 0.16 + Math.random() * 0.16,
+          });
+        }
+      }
+    }
   }
 
   function resetParticles(): void {
@@ -108,6 +128,7 @@ export function initBackground(canvas: HTMLCanvasElement | null): void {
     nodes = null;
     drops = null;
     shapes = null;
+    aField = null;
   }
 
   function drawPlusTrail(w: number, h: number, now: number, ink: string, accent: string): void {
@@ -373,6 +394,45 @@ export function initBackground(canvas: HTMLCanvasElement | null): void {
         }
         break;
       }
+      case 'golden-a': {
+        const gold = isDark() ? '224, 163, 62' : '176, 114, 22';
+        while (trail.length && now - trail[0].t > 1100) trail.shift();
+        for (const g of aField!) {
+          let t = 0;
+          if (pointer && !reduced) {
+            const pd = Math.hypot(g.x - pointer.x, g.y - pointer.y);
+            if (pd < 150) t = Math.max(t, 1 - pd / 150);
+          }
+          for (const p of trail) {
+            const age = (now - p.t) / 1100;
+            if (age >= 1) continue;
+            const strength = Math.pow(1 - age, 1.6);
+            const d = Math.hypot(g.x - p.x, g.y - p.y);
+            if (d < 150) t = Math.max(t, (1 - d / 150) * strength);
+          }
+          const size = g.size * (1 + t * 0.55);
+          const alpha = g.alpha + t * (0.95 - g.alpha);
+          ctx.save();
+          ctx.translate(g.x, g.y);
+          ctx.rotate(g.rot + t * 0.12);
+          if (g.boxed) {
+            ctx.strokeStyle = `rgba(${gold}, ${alpha * 0.55})`;
+            ctx.lineWidth = 1;
+            const half = size * 0.62;
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') ctx.roundRect(-half, -half, half * 2, half * 2, 5);
+            else ctx.rect(-half, -half, half * 2, half * 2);
+            ctx.stroke();
+          }
+          ctx.font = `600 ${size}px "Source Serif 4", Georgia, serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = `rgba(${gold}, ${alpha})`;
+          ctx.fillText('A', 0, size * 0.06);
+          ctx.restore();
+        }
+        break;
+      }
       default: {
         drawPlusTrail(w, h, now, ink, accent);
       }
@@ -382,7 +442,7 @@ export function initBackground(canvas: HTMLCanvasElement | null): void {
   function needsLoop(): boolean {
     if (reduced) return false;
     if (mode === 'ledger' || mode === 'blueprint') return false;
-    if (mode === 'plus-trail') return trail.length > 0;
+    if (mode === 'plus-trail' || mode === 'golden-a') return trail.length > 0;
     return true;
   }
 
@@ -400,7 +460,7 @@ export function initBackground(canvas: HTMLCanvasElement | null): void {
 
   window.addEventListener('pointermove', (e) => {
     pointer = { x: e.clientX, y: e.clientY };
-    if (mode === 'plus-trail' && !reduced) {
+    if ((mode === 'plus-trail' || mode === 'golden-a') && !reduced) {
       if (!lastTrailPoint || Math.hypot(e.clientX - lastTrailPoint.x, e.clientY - lastTrailPoint.y) > 6) {
         trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
         lastTrailPoint = { x: e.clientX, y: e.clientY };
@@ -413,11 +473,11 @@ export function initBackground(canvas: HTMLCanvasElement | null): void {
 
   document.addEventListener('mouseleave', () => {
     pointer = null;
-    if (mode === 'plus-trail') schedule();
+    if (mode === 'plus-trail' || mode === 'golden-a') schedule();
   });
   window.addEventListener('blur', () => {
     pointer = null;
-    if (mode === 'plus-trail') schedule();
+    if (mode === 'plus-trail' || mode === 'golden-a') schedule();
   });
   window.addEventListener('resize', () => {
     resetParticles();
