@@ -44,6 +44,7 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
     </script>
   </head>
   <body>
+    <canvas id="bgCanvas" aria-hidden="true"></canvas>
     <div class="wrap">
       <header class="bar">
         <a class="wordmark" href="https://natsumeaoii.github.io/">NatsumeAoii</a>
@@ -130,6 +131,87 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
         });
       })();
     </script>
+    <script>
+      // Dot field background: dots near the pointer morph into plus marks.
+      (function () {
+        var canvas = document.getElementById('bgCanvas');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var SPACING = 28;
+        var RADIUS = 120;
+        var pointer = null;
+        var raf = 0;
+
+        function colors() {
+          return document.documentElement.getAttribute('data-theme') === 'dark'
+            ? { dot: 'rgba(236, 233, 225, 0.16)', plus: 'rgba(224, 163, 62,' }
+            : { dot: 'rgba(16, 24, 40, 0.18)', plus: 'rgba(36, 71, 201,' };
+        }
+
+        function draw() {
+          raf = 0;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var w = window.innerWidth;
+          var h = window.innerHeight;
+          if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          var c = colors();
+          for (var y = SPACING / 2; y < h; y += SPACING) {
+            for (var x = SPACING / 2; x < w; x += SPACING) {
+              var t = 0;
+              if (pointer && !reduced) {
+                var dist = Math.hypot(x - pointer.x, y - pointer.y);
+                if (dist < RADIUS) t = 1 - dist / RADIUS;
+              }
+              if (t > 0.02) {
+                var arm = 2 + t * 6;
+                ctx.strokeStyle = c.plus + (0.25 + 0.5 * t) + ')';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(x - arm, y);
+                ctx.lineTo(x + arm, y);
+                ctx.moveTo(x, y - arm);
+                ctx.lineTo(x, y + arm);
+                ctx.stroke();
+              } else {
+                ctx.fillStyle = c.dot;
+                ctx.beginPath();
+                ctx.arc(x, y, 1.2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+        }
+
+        function schedule() {
+          if (!raf) raf = window.requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('pointermove', function (e) {
+          pointer = { x: e.clientX, y: e.clientY };
+          schedule();
+        }, { passive: true });
+        document.addEventListener('mouseleave', function () {
+          pointer = null;
+          schedule();
+        });
+        window.addEventListener('blur', function () {
+          pointer = null;
+          schedule();
+        });
+        window.addEventListener('resize', schedule);
+        new MutationObserver(schedule).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+        draw();
+      })();
+    </script>
   </body>
 </html>
 
@@ -208,14 +290,8 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     background-color: var(--void);
-    /* Ledger paper: faint ruled lines on a 32px rhythm under a soft vignette. */
-    background-image:
-      radial-gradient(120% 90% at 50% 0%, transparent 55%, var(--vignette) 100%),
-      repeating-linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--line) 65%, transparent) 0 1px,
-        transparent 1px 32px
-      );
+    /* Soft vignette over the flat fill; the dot/plus pattern is drawn on #bgCanvas. */
+    background-image: radial-gradient(120% 90% at 50% 0%, transparent 55%, var(--vignette) 100%);
     background-attachment: fixed;
   }
   ::selection { background: var(--accent-soft); }
@@ -233,7 +309,15 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
     html { scroll-behavior: auto; }
   }
 
-  .wrap { width: min(1040px, 100% - 40px); margin: 0 auto; }
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .wrap { position: relative; z-index: 1; width: min(1040px, 100% - 40px); margin: 0 auto; }
 
   /* ---------- Header ---------- */
   .bar {
