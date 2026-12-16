@@ -142,6 +142,8 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
         var RADIUS = 120;
         var pointer = null;
         var raf = 0;
+        var trail = [];
+        var lastTrailPoint = null;
 
         function colors() {
           return document.documentElement.getAttribute('data-theme') === 'dark'
@@ -151,6 +153,30 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
 
         function draw() {
           raf = 0;
+          // Expire old trail points and precompute per-dot trail influence.
+          var now = performance.now();
+          while (trail.length && now - trail[0].t > 2200) trail.shift();
+          var influences = new Map();
+          for (var i = 0; i < trail.length; i++) {
+            var p = trail[i];
+            var strength = 1 - (now - p.t) / 2200;
+            var gx0 = Math.max(0, Math.floor((p.x - RADIUS) / SPACING));
+            var gx1 = Math.ceil((p.x + RADIUS) / SPACING);
+            var gy0 = Math.max(0, Math.floor((p.y - RADIUS) / SPACING));
+            var gy1 = Math.ceil((p.y + RADIUS) / SPACING);
+            for (var gy = gy0; gy <= gy1; gy++) {
+              for (var gx = gx0; gx <= gx1; gx++) {
+                var cx = gx * SPACING + SPACING / 2;
+                var cy = gy * SPACING + SPACING / 2;
+                var d = Math.hypot(cx - p.x, cy - p.y);
+                if (d < RADIUS) {
+                  var v = (1 - d / RADIUS) * strength;
+                  var key = gx + ',' + gy;
+                  if (v > (influences.get(key) || 0)) influences.set(key, v);
+                }
+              }
+            }
+          }
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
           var w = window.innerWidth;
           var h = window.innerHeight;
@@ -161,12 +187,12 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, w, h);
           var c = colors();
-          for (var y = SPACING / 2; y < h; y += SPACING) {
-            for (var x = SPACING / 2; x < w; x += SPACING) {
-              var t = 0;
+          for (var row = 0, y = SPACING / 2; y < h; y += SPACING, row++) {
+            for (var col = 0, x = SPACING / 2; x < w; x += SPACING, col++) {
+              var t = influences.get(col + ',' + row) || 0;
               if (pointer && !reduced) {
                 var dist = Math.hypot(x - pointer.x, y - pointer.y);
-                if (dist < RADIUS) t = 1 - dist / RADIUS;
+                if (dist < RADIUS) t = Math.max(t, 1 - dist / RADIUS);
               }
               if (t > 0.02) {
                 var arm = 2 + t * 6;
@@ -186,6 +212,7 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
               }
             }
           }
+          if (trail.length && !reduced) schedule();
         }
 
         function schedule() {
@@ -194,6 +221,10 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
 
         window.addEventListener('pointermove', function (e) {
           pointer = { x: e.clientX, y: e.clientY };
+          if (!reduced && (!lastTrailPoint || Math.hypot(e.clientX - lastTrailPoint.x, e.clientY - lastTrailPoint.y) > 6)) {
+            trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+            lastTrailPoint = { x: e.clientX, y: e.clientY };
+          }
           schedule();
         }, { passive: true });
         document.addEventListener('mouseleave', function () {
