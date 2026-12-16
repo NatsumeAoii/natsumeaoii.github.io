@@ -83,9 +83,16 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
         </div>
         <div class="widget">
           <p class="widget-label">Jakarta weather</p>
-          <p class="weather-temp" id="weatherTemp">…</p>
-          <p class="widget-sub" id="weatherDesc" aria-live="polite">Loading weather…</p>
-          <p class="weather-meta" id="weatherMeta"></p>
+          <div class="weather-main">
+            <div>
+              <p class="weather-temp" id="weatherTemp">…</p>
+              <p class="widget-sub" id="weatherDesc" aria-live="polite">Loading weather…</p>
+            </div>
+            <div class="weather-side">
+              <p id="weatherHumidity"></p>
+              <p id="weatherWind"></p>
+            </div>
+          </div>
           <p class="weather-sources" id="weatherSources"></p>
           <button class="retry-btn" id="weatherRetry" type="button" hidden>Retry</button>
         </div>
@@ -371,8 +378,16 @@ const updatedLabel = `${MONTHS[Number(newest.slice(5, 7)) - 1]} ${newest.slice(0
     font-variant-numeric: tabular-nums;
   }
   .widget-sub { margin: 6px 0 0; color: var(--muted); }
-  .weather-temp { margin: 6px 0 0; font-size: 2rem; font-weight: 600; line-height: 1.1; }
-  .weather-meta { margin: 4px 0 0; color: var(--muted); }
+  .weather-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-top: 6px;
+  }
+  .weather-temp { margin: 0; font-size: 2rem; font-weight: 600; line-height: 1.1; }
+  .weather-side { text-align: right; }
+  .weather-side p { margin: 0; color: var(--muted); white-space: nowrap; }
   .weather-sources { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
   .retry-btn {
     margin-top: 12px;

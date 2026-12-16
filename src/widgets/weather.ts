@@ -158,7 +158,8 @@ export async function fetchJakartaWeather(): Promise<WeatherSummary> {
 export function initJakartaWeather(): void {
   const tempEl = document.getElementById('weatherTemp');
   const descEl = document.getElementById('weatherDesc');
-  const metaEl = document.getElementById('weatherMeta');
+  const humidityEl = document.getElementById('weatherHumidity');
+  const windEl = document.getElementById('weatherWind');
   const sourcesEl = document.getElementById('weatherSources');
   const retryBtn = document.getElementById('weatherRetry') as HTMLButtonElement | null;
   if (!tempEl || !descEl) return;
@@ -168,9 +169,8 @@ export function initJakartaWeather(): void {
   function render(w: WeatherSummary): void {
     tempEl!.textContent = `${Math.round(w.tempC)}°C`;
     descEl!.textContent = w.condition;
-    if (metaEl) {
-      metaEl.textContent = `${Math.round(w.humidity)}% humidity · wind ${Math.round(w.windKph)} km/h`;
-    }
+    if (humidityEl) humidityEl.textContent = `${Math.round(w.humidity)}% humidity`;
+    if (windEl) windEl.textContent = `wind ${Math.round(w.windKph)} km/h`;
     if (sourcesEl) {
       const ordered = [...w.sources].sort(
         (a, b) => SOURCE_ORDER.indexOf(a.source) - SOURCE_ORDER.indexOf(b.source),
@@ -201,7 +201,8 @@ export function initJakartaWeather(): void {
     if (arrived.length === 0) {
       tempEl!.textContent = '—';
       descEl!.textContent = 'Weather unavailable right now.';
-      if (metaEl) metaEl.textContent = '';
+      if (humidityEl) humidityEl.textContent = '';
+      if (windEl) windEl.textContent = '';
       if (sourcesEl) sourcesEl.textContent = '';
       if (retryBtn) retryBtn.hidden = false;
     }
