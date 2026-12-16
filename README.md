@@ -5,48 +5,51 @@
 [![Node](https://img.shields.io/badge/Node-%3E%3D18-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-Hub for NatsumeAoii's sites, live at <https://natsumeaoii.github.io/>.
+This is my hub, live at <https://natsumeaoii.github.io/>.
 
-It links the portfolio, the GitHub profile, and six live project demos —
-ordered by each repo's latest commit, newest first — with a selectable
-animated background and automatic date refresh. Built with
-[Astro](https://astro.new); the output is pure static HTML/CSS with a few
-small vanilla-JS behaviors (theme, settings dialog, background canvas).
-No framework runtime ships to the browser.
+I built it to put everything I publish in one place: my portfolio, my
+GitHub profile, and six live project demos — ordered by each repo's latest
+commit, newest first. I built it with [Astro](https://astro.new), so the
+output is pure static HTML/CSS with a few small vanilla-JS behaviors
+(theme, settings dialog, background canvas). No framework runtime ships
+to the browser.
 
 ## Features
 
 - **Content as data** — everything on the page comes from
-  `src/data/sites.json`. Demo cards render from it and are sorted
-  newest-first at build time, so ordering is always derived from the dates.
-- **10 selectable backgrounds** — a settings button (sliders icon, top-right)
-  opens a native `<dialog>` where visitors pick an effect. The choice applies
-  instantly, is remembered on the device (`localStorage`), and every effect
-  works in light and dark themes:
+  `src/data/sites.json`, which I maintain. Demo cards render from it and
+  are sorted newest-first at build time, so the order always follows the
+  dates.
+- **10 selectable backgrounds** — I added a settings button (sliders icon,
+  top-right) that opens a native `<dialog>` where you can pick an effect.
+  It applies instantly and is remembered on your device (`localStorage`).
+  Effects marked **A** in the list are animated; the rest are static:
 
-  | Effect | Description |
-  | --- | --- |
-  | Plus Trail *(default)* | Dots morph into plus marks under the cursor and fade behind it |
-  | Ledger | Ruled notebook paper with a margin line |
-  | Blueprint | Graph-paper grid with heavier major lines |
-  | Halftone | Print dots breathing in a slow wave |
-  | Starfield | Twinkling stars, a few shaped like pluses |
-  | Constellation | Drifting points connected near the cursor |
-  | Waves | Slow sine lines rolling across |
-  | Rain | Fine diagonal rain |
-  | Shapes | Drifting outlined geometry |
-  | Aurora | Slow pools of accent-colored light |
+  | Effect | Animated | Description |
+  | --- | --- | --- |
+  | Plus Trail *(default)* | A | Dots become pluses under your cursor and fade behind it |
+  | Ledger | | Ruled notebook paper with a margin line |
+  | Blueprint | | Graph-paper grid with heavier major lines |
+  | Halftone | A | Print dots breathing in a slow wave |
+  | Starfield | A | Twinkling stars, a few shaped like pluses |
+  | Constellation | A | Drifting points, connected near your cursor |
+  | Waves | A | Slow sine lines rolling across |
+  | Rain | A | Fine diagonal rain |
+  | Shapes | A | Drifting outlined geometry |
+  | Aurora | A | Slow pools of accent-colored light |
 
-- **Light/dark theme** — follows the OS by default, toggle in the header,
-  remembered per device, applied before first paint (no flash). Tokens match
-  the portfolio's "Salt & Cobalt" / "Graphite & Signal" palettes.
-- **Self-updating dates** — a weekly GitHub Action reads each linked repo's
-  latest commit and rewrites `Last Update :` dates in `sites.json`
-  (see [Workflows](#workflows)).
+- **Light/dark theme** — I follow your OS by default, with a toggle in the
+  header. Your choice is remembered per device and applied before first
+  paint (no flash). My tokens match the portfolio's "Salt & Cobalt" /
+  "Graphite & Signal" palettes.
+- **Self-updating dates** — I refresh the `Last Update :` dates weekly with
+  a GitHub Action that reads each linked repo's latest commit (see
+  [Workflows](#workflows)), so the ordering stays true without me
+  remembering to update it.
 - **Accessible by default** — native `<dialog>` (Esc and backdrop click
   close, focus returns to the button), visible focus rings, 44px targets,
-  `prefers-reduced-motion` disables animated backgrounds and hover movement,
-  decorative screenshots are hidden from assistive tech.
+  `prefers-reduced-motion` disables animated backgrounds and hover
+  movement, and decorative screenshots are hidden from assistive tech.
 
 ## Tech stack
 
@@ -56,11 +59,11 @@ No framework runtime ships to the browser.
 | Language | TypeScript (components, engine, scripts) |
 | Styling | Scoped CSS in components + global tokens in `src/pages/index.astro` |
 | Backgrounds | Canvas 2D (`src/background/engine.ts`) |
-| Fonts / screenshots | Self-hosted, served from the portfolio project site on the same domain (`/portfolio/fonts/…`, `/portfolio/projects/…`) |
+| Fonts / screenshots | Self-hosted, served from my portfolio project site on the same domain (`/portfolio/fonts/…`, `/portfolio/projects/…`) |
 | CI/CD | GitHub Actions → `dist/` published to the `gh-pages` branch |
 | Hosting | GitHub Pages (legacy branch deploy from `gh-pages`) |
 
-Node `>=18` is required; CI uses Node 22.
+I use Node `>=18` locally; CI runs Node 22.
 
 ## Quick start
 
@@ -91,7 +94,7 @@ npm run preview   # serve the production build locally
 │   │   ├── BackgroundSettings.astro  # settings button + dialog
 │   │   └── DemoCard.astro            # one live-demo card
 │   ├── data/
-│   │   └── sites.json      # all content and lastUpdate dates
+│   │   └── sites.json      # all my content and lastUpdate dates
 │   └── pages/
 │       └── index.astro     # the whole page (layout, tokens, theme script)
 ├── astro.config.mjs
@@ -101,36 +104,38 @@ npm run preview   # serve the production build locally
 
 ## Content: `src/data/sites.json`
 
-The page is fully data-driven. Two groups:
+I keep everything on the page in this one file. Two groups:
 
-- `features` — the Portfolio card and the GitHub row
+- `features` — my Portfolio card and GitHub row
   (`repo`, `title`, `description`, `url`, `code`, `cta`, `idx`, `lastUpdate`).
-- `demos` — the six live demos
+- `demos` — my six live demos
   (`repo`, `title`, `description`, `demo`, `code`, `image`, `lastUpdate`).
 
 `repo` is the GitHub repo name (owner is always `NatsumeAoii`) and is what
-the weekly updater queries. `lastUpdate` is an ISO date (`YYYY-MM-DD`) of
-that repo's latest commit — **don't edit these by hand**; the workflow owns
-them. The hero/footer "Updated" month is computed from the newest date at
-build time.
+my weekly updater queries. `lastUpdate` is an ISO date (`YYYY-MM-DD`) of
+that repo's latest commit — **please don't edit these by hand**; my workflow
+owns them. The "Updated" month in the footer is computed from the newest
+date at build time.
 
-To add a site: append an entry to `demos` (image path follows the pattern
-`/portfolio/projects/<name>.webp` — the screenshot itself lives in the
-`portfolio` repo), set `lastUpdate` to today, and the next weekly run will
-take over its maintenance.
+To add a site of mine: append an entry to `demos` (image path follows the
+pattern `/portfolio/projects/<name>.webp` — the screenshot itself lives in
+my `portfolio` repo), set `lastUpdate` to today, and the next weekly run
+will take over its maintenance.
 
 ## Backgrounds
 
-All effects are drawn by one canvas engine (`src/background/engine.ts`)
-behind the content (`pointer-events: none`, redraws on resize, theme
+I draw every effect with one canvas engine (`src/background/engine.ts`)
+behind the content (`pointer-events: none`, redrawn on resize, theme
 change, or selection change). Animated effects run a single
 `requestAnimationFrame` loop; `Ledger` and `Blueprint` are static and draw
 once; under `prefers-reduced-motion` every effect renders a single static
 frame.
 
-To add an effect:
+To add an effect of your own:
 
-1. Add `{ id, label, hint }` to `BACKGROUNDS` in `engine.ts`.
+1. Add `{ id, label, hint, animated }` to `BACKGROUNDS` in `engine.ts`
+   (`animated: true` if it moves on its own or reacts to the pointer — it
+   gets the **A** badge in the settings list).
 2. Add a `case` for it in the engine's draw switch.
 3. Add a small preview icon for it in `BackgroundSettings.astro` (`ICONS`).
 4. If it animates continuously, make sure `needsLoop()` returns `true` for it.
@@ -142,35 +147,39 @@ To add an effect:
 | `deploy.yml` | Push to `main`, or manual dispatch | `npm ci` → `npm run build` → publish `dist/` to `gh-pages` (the branch GitHub Pages serves) |
 | `update-dates.yml` | Mondays 03:00 UTC, or manual dispatch | Runs `scripts/update-dates.mjs` to refresh dates in `sites.json`; if anything changed, commits as `github-actions[bot]`, then builds and publishes in the same job |
 
-One subtlety: pushes made with the workflow `GITHUB_TOKEN` don't trigger
-other workflows, so `update-dates.yml` builds and publishes itself instead
-of relying on `deploy.yml` reacting to its commit.
+One subtlety I hit while building this: pushes made with the workflow
+`GITHUB_TOKEN` don't trigger other workflows, so `update-dates.yml` builds
+and publishes itself instead of relying on `deploy.yml` reacting to its
+commit.
 
 ## Deployment notes
 
-- GitHub Pages is configured as a **legacy branch deploy** from `gh-pages`
-  at `/`. If the site ever serves stale content, check that the source is
-  still `gh-pages` and that the latest Pages build succeeded.
-- Fonts and screenshots are loaded from the **portfolio repo's** Pages site
-  (`/portfolio/…` on the same domain). Renaming that repo or moving its
-  assets will break this hub's imagery — keep the paths in sync.
-- Every push to `main` redeploys the hub. The old pre-Astro `gh-pages`
+- I serve the site from GitHub Pages as a **legacy branch deploy** from
+  `gh-pages` at `/`. If it ever serves stale content, check that the source
+  is still `gh-pages` and that the latest Pages build succeeded.
+- My fonts and screenshots load from the **portfolio repo's** Pages site
+  (`/portfolio/…` on the same domain). If I rename that repo or move its
+  assets, I have to keep the paths here in sync.
+- Every push to `main` redeploys my hub. The old pre-Astro `gh-pages`
   content is replaced wholesale (`force_orphan`) on each deploy.
 
 ## Accessibility
 
-- Native `<dialog>` for settings: Esc/backdrop close, focus trapped by the
-  browser, focus returns to the settings button on close.
-- Visible `:focus-visible` rings everywhere; demo cards show a whole-card
-  ring via `:focus-within` because the title link stretches over the card.
+- I use a native `<dialog>` for settings: Esc/backdrop close, focus trapped
+  by the browser, focus returns to the settings button on close.
+- Every interactive element has a visible `:focus-visible` ring; demo cards
+  show a whole-card ring via `:focus-within` because the title link
+  stretches over the card.
 - All interactive targets are at least 44×44px.
-- `prefers-reduced-motion`: transitions and hover movement are disabled and
-  animated backgrounds render a single static frame.
-- Color contrast uses the portfolio's tested token pairs in both themes.
+- Under `prefers-reduced-motion` I disable transitions and hover movement,
+  and animated backgrounds render a single static frame.
+- I keep contrast on the portfolio's tested token pairs in both themes.
+  Effects with the **A** badge move; if motion bothers you, Ledger and
+  Blueprint are completely still.
 
 ## Contributing
 
-Contributions are welcome — especially new background effects and content
+I welcome contributions — especially new background effects and content
 fixes.
 
 1. Fork the repo and clone your fork.
@@ -184,12 +193,12 @@ fixes.
 
 4. Keep changes focused: one concern per pull request. For a new background
    effect, follow the steps in [Backgrounds](#backgrounds).
-5. Don't hand-edit `lastUpdate` dates in `sites.json` — the weekly workflow
+5. Don't hand-edit `lastUpdate` dates in `sites.json` — my weekly workflow
    maintains them. Do add new entries with a correct initial date.
-6. Keep personal contact details out of the README and page content; link to
-   the portfolio instead of duplicating private information.
-7. Open the pull request against `main` with a short summary of what changed
-   and why. CI (the deploy workflow build) must pass.
+6. Keep personal contact details out of the README and page content; link
+   to my portfolio instead of duplicating private information.
+7. Open the pull request against `main` with a short summary of what
+   changed and why. CI (the deploy workflow build) must pass.
 
 ## License
 
@@ -197,6 +206,6 @@ MIT — see [LICENSE](LICENSE) for the full text.
 
 ## Related
 
-- Portfolio: <https://natsumeaoii.github.io/portfolio/>
+- My portfolio: <https://natsumeaoii.github.io/portfolio/>
   (source: [`NatsumeAoii/portfolio`](https://github.com/NatsumeAoii/portfolio))
-- GitHub profile: <https://github.com/NatsumeAoii>
+- My GitHub profile: <https://github.com/NatsumeAoii>
