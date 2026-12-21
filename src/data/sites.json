@@ -7,7 +7,7 @@
       "description": "Experience, selected work, capabilities, and résumé — the full picture in one page.",
       "url": "https://natsumeaoii.github.io/portfolio/",
       "cta": "Open portfolio",
-      "lastUpdate": "2026-12-15"
+      "lastUpdate": "2026-12-20"
     },
     {
       "repo": "NatsumeAoii",
@@ -16,7 +16,7 @@
       "description": "All repositories, including the projects below.",
       "url": "https://github.com/NatsumeAoii",
       "cta": "github.com/NatsumeAoii",
-      "lastUpdate": "2026-12-15"
+      "lastUpdate": "2026-12-16"
     }
   ],
   "demos": [
@@ -27,7 +27,25 @@
       "demo": "https://natsumeaoii.github.io/bensin-api/",
       "code": "https://github.com/NatsumeAoii/bensin-api",
       "image": "https://natsumeaoii.github.io/portfolio/projects/bensin.webp",
-      "lastUpdate": "2026-12-15"
+      "lastUpdate": "2026-12-21"
+    },
+    {
+      "repo": "surl",
+      "title": "surl",
+      "description": "A lightweight URL shortener built with TypeScript.",
+      "demo": "https://natsumeaoii.github.io/surl/",
+      "code": "https://github.com/NatsumeAoii/surl",
+      "image": "https://natsumeaoii.github.io/portfolio/projects/surl.webp",
+      "lastUpdate": "2026-12-20"
+    },
+    {
+      "repo": "Aetheris-CharGen",
+      "title": "Aetheris CharGen",
+      "description": "Web-based fantasy character generator built in TypeScript.",
+      "demo": "https://natsumeaoii.github.io/Aetheris-CharGen/",
+      "code": "https://github.com/NatsumeAoii/Aetheris-CharGen",
+      "image": "https://natsumeaoii.github.io/portfolio/projects/aetheris.webp",
+      "lastUpdate": "2026-12-17"
     },
     {
       "repo": "Better-IGRS",
@@ -55,24 +73,6 @@
       "code": "https://github.com/NatsumeAoii/Hardware-Tester",
       "image": "https://natsumeaoii.github.io/portfolio/projects/hardware.webp",
       "lastUpdate": "2026-06-06"
-    },
-    {
-      "repo": "Aetheris-CharGen",
-      "title": "Aetheris CharGen",
-      "description": "Web-based fantasy character generator built in TypeScript.",
-      "demo": "https://natsumeaoii.github.io/Aetheris-CharGen/",
-      "code": "https://github.com/NatsumeAoii/Aetheris-CharGen",
-      "image": "https://natsumeaoii.github.io/portfolio/projects/aetheris.webp",
-      "lastUpdate": "2026-06-06"
-    },
-    {
-      "repo": "surl",
-      "title": "surl",
-      "description": "A lightweight URL shortener built with TypeScript.",
-      "demo": "https://natsumeaoii.github.io/surl/",
-      "code": "https://github.com/NatsumeAoii/surl",
-      "image": "https://natsumeaoii.github.io/portfolio/projects/surl.webp",
-      "lastUpdate": "2026-05-21"
     }
   ]
 }
